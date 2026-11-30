@@ -28,7 +28,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--text);font-family:var(--f-ui);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -36,7 +36,7 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 
 /* header */
-.head{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,10,10,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.head{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 6px 12px -6px rgba(0,0,0,.8)}
 .hbar{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"logo tools" "find find";align-items:center;column-gap:12px;row-gap:10px;padding-block:10px 12px}
 .logo{grid-area:logo;display:flex;flex-direction:column;justify-content:center;border-left:3px solid var(--hinomaru);padding-left:9px;line-height:1.1;white-space:nowrap}
 .logo-t{font-family:var(--f-logo);font-weight:600;letter-spacing:3px;text-transform:uppercase;font-size:1.05rem}
@@ -79,9 +79,10 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .t-sentence .front .jp,.t-sentence .front .en{font-size:1.15rem;line-height:2}
 .front .en{font-size:1.15rem;font-weight:600;line-height:1.35}
 .front .sub{font-size:.9rem;color:var(--text-dim);margin-top:3px;line-height:1.4}
-ruby{display:inline-block;position:relative;line-height:1;text-indent:0}
-rt{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:.12em;font-size:.46em;line-height:1.1;white-space:nowrap;color:var(--text-muted);font-weight:400;letter-spacing:-.02em;pointer-events:none}
-.nofuri rt{visibility:hidden}
+.rb{display:inline-block;position:relative;line-height:1;text-indent:0}
+.rt{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:.12em;font-size:.46em;line-height:1.1;white-space:nowrap;color:var(--text-muted);font-weight:400;letter-spacing:-.02em;pointer-events:none;user-select:none}
+.rb:first-child>.rt{left:0;transform:none}
+.nofuri .rt{visibility:hidden}
 .reg{display:inline-block;font-family:var(--f-ui);font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;padding:2px 6px;border-radius:4px;margin-left:8px;vertical-align:middle;line-height:1.4}
 .reg.slang,.reg.rough,.reg.vulgar{background:rgba(244,114,182,.18);color:var(--pink)}
 .reg.casual{background:rgba(251,191,36,.15);color:var(--orange)}
@@ -163,7 +164,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('kotoba.'+k);return v===null
 const S={dir:LS.get('dir','je'),furi:LS.get('furi',true),shuffle:LS.get('shuffle',false),q:''};
 const FURI=/\{([^|{}]+)\|([^|{}]+)\}/g;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ruby=s=>esc(s).replace(FURI,'<ruby>$1<rt>$2</rt></ruby>');
+const ruby=s=>esc(s).replace(FURI,'<span class="rb">$1<span class="rt">$2</span></span>');
 const plain=s=>s.replace(FURI,'$1');
 const SHOW_REG=new Set(['slang','rough','vulgar','casual','formal']);
 const regChip=e=>SHOW_REG.has(e.register)?`<span class="reg ${e.register}">${e.register}</span>`:'';
