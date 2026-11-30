@@ -75,13 +75,12 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .tbox .k{font-family:var(--f-jp);font-size:.95rem;line-height:1}
 .tbox .l{font-size:.6rem;letter-spacing:.4px;opacity:.92;margin-top:3px}
 .front{min-width:0;overflow-wrap:anywhere}
-.front .jp{font-family:var(--f-jp);font-size:1.5rem;font-weight:500;line-height:1.85;padding-top:2px}
-.t-sentence .front .jp,.t-sentence .front .en{font-size:1.15rem;line-height:2}
+.front .jp{font-family:var(--f-jp);font-size:1.5rem;font-weight:500;line-height:1.35}
+.t-sentence .front .jp,.t-sentence .front .en{font-size:1.15rem;line-height:1.5}
 .front .en{font-size:1.15rem;font-weight:600;line-height:1.35}
 .front .sub{font-size:.9rem;color:var(--text-dim);margin-top:3px;line-height:1.4}
-.rb{display:inline-block;position:relative;line-height:1;text-indent:0}
-.rt{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:.12em;font-size:.46em;line-height:1.1;white-space:nowrap;color:var(--text-muted);font-weight:400;letter-spacing:-.02em;pointer-events:none;user-select:none}
-.rb:first-child>.rt{left:0;transform:none}
+.rb{display:inline-block;text-align:center;line-height:1.25;text-indent:0}
+.rt{display:block;font-size:.52em;line-height:1.25;margin:0 -.6em .05em;white-space:nowrap;color:var(--text-dim);font-weight:400;letter-spacing:0;user-select:none}
 .nofuri .rt{visibility:hidden}
 .reg{display:inline-block;font-family:var(--f-ui);font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px;padding:2px 6px;border-radius:4px;margin-left:8px;vertical-align:middle;line-height:1.4}
 .reg.slang,.reg.rough,.reg.vulgar{background:rgba(244,114,182,.18);color:var(--pink)}
@@ -98,7 +97,7 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .answer{padding-top:14px;display:flex;flex-direction:column;gap:3px}
 .lab{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
 .answer .big{font-size:1.2rem;font-weight:600;line-height:1.4}
-.answer .bigjp{font-family:var(--f-jp);font-size:1.7rem;font-weight:500;line-height:1.9}
+.answer .bigjp{font-family:var(--f-jp);font-size:1.7rem;font-weight:500;line-height:1.35}
 .answer .hint{font-size:.95rem;color:var(--text-dim)}
 .answer .kana{font-family:var(--f-jp);font-size:1rem;color:var(--text-dim)}
 .sec{background:var(--bg-sec);border-radius:var(--radius-sm);padding:12px;min-width:0}
@@ -106,7 +105,7 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .ex{padding:10px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:3px}
 .ex:first-of-type{padding-top:2px}
 .ex:last-child{border-bottom:0;padding-bottom:0}
-.ex .ejp{font-family:var(--f-jp);font-size:1.15rem;line-height:2}
+.ex .ejp{font-family:var(--f-jp);font-size:1.15rem;line-height:1.55}
 .ex .een{font-size:1rem;color:var(--text-dim);line-height:1.45}
 .ex .ectx{font-size:.8rem;color:var(--text-muted);font-style:italic}
 .note{font-size:1rem;color:var(--text-dim);line-height:1.55}
@@ -164,7 +163,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('kotoba.'+k);return v===null
 const S={dir:LS.get('dir','je'),furi:LS.get('furi',true),shuffle:LS.get('shuffle',false),q:''};
 const FURI=/\{([^|{}]+)\|([^|{}]+)\}/g;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ruby=s=>esc(s).replace(FURI,'<span class="rb">$1<span class="rt">$2</span></span>');
+const ruby=s=>esc(s).replace(FURI,'<span class="rb"><span class="rt">$2</span>$1</span>');
 const plain=s=>s.replace(FURI,'$1');
 const SHOW_REG=new Set(['slang','rough','vulgar','casual','formal']);
 const regChip=e=>SHOW_REG.has(e.register)?`<span class="reg ${e.register}">${e.register}</span>`:'';
