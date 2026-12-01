@@ -1,6 +1,6 @@
 // Kotoba service worker: network-first, cache fallback (works offline after first visit).
 // Cache version is injected by work/build_app.py on every build.
-const CACHE_NAME = 'kotoba-78f91440';
+const CACHE_NAME = 'kotoba-86590fcd';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oxanium:wght@600&family=Noto+Sans+JP:wght@400;500&display=swap'];
 self.addEventListener('install', e => {
