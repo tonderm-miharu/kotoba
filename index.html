@@ -97,7 +97,6 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .a-jp{font-family:var(--f-jp);font-size:1.5rem;font-weight:500;line-height:1.35}
 .a-kana{font-family:var(--f-jp);font-size:.92rem;color:var(--text-2)}
 .side{display:flex;align-items:center;gap:8px;align-self:center}
-.lvl{height:28px;min-width:44px;padding:0 9px;border:1.5px solid var(--accent);border-radius:14px;color:var(--accent);font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;letter-spacing:.3px}
 .chev{width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;transition:transform .22s}
 .chev svg{width:15px;height:15px;stroke:var(--text);stroke-width:2.5;fill:none}
 .card.open .chev{transform:rotate(180deg)}
@@ -115,12 +114,25 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .sec-h{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
 .sec-h::before{content:"";width:3px;height:15px;border-radius:2px;background:var(--accent)}
 .exs{display:flex;flex-direction:column}
-.ex{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
-.ex:first-child{padding-top:6px}
-.ex:last-child{border-bottom:0;padding-bottom:2px}
-.ex-jp{font-family:var(--f-jp);font-size:1.15rem;line-height:1.5;letter-spacing:.02em}
-.ex-en{font-size:.95rem;color:var(--text);opacity:.86;line-height:1.45}
-.ex-ctx{font-size:.84rem;color:var(--accent-ctx);font-style:italic}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ex:first-child{padding-top:4px}
+.ex:last-child{border-bottom:0;padding-bottom:0}
+.ex-main{min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:9px}
+.ex-en{font-size:1.06rem;color:var(--text);line-height:1.45}
+.ex-ctx{font-size:.82rem;color:var(--accent-ctx);font-style:italic}
+.ex-jpw{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .22s ease-out,opacity .18s}
+.ex.shown .ex-jpw{grid-template-rows:1fr;opacity:1}
+.ex-jpi{min-height:0;overflow:hidden}
+.ex-jp{display:block;font-family:var(--f-jp);font-size:1.15rem;line-height:1.5;letter-spacing:.02em;padding-top:4px;overflow-wrap:anywhere}
+.eye{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent-ctx);transition:color .15s,background .15s}
+.eye:active{background:var(--accent-soft)}
+.eye svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eye .off{display:none}
+.ex.shown .eye{color:var(--accent)}
+.ex.shown .eye .on{display:none}
+.ex.shown .eye .off{display:block}
+.note .mean{opacity:1;color:var(--text)}
+.note .mean b{color:var(--text-2);font-weight:600}
 .note{background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .note-h{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
 .note-h svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linejoin:round}
@@ -192,23 +204,29 @@ let order=DB.entries.map(e=>e.id), shuffled=null;
 
 /* head: question (always visible) + answer (visible only when open) */
 function front(e){
-  if(S.dir==='je') return `<div class="q-jp">${ruby(e.jp)}${regChip(e)}</div>
-    <div class="reveal"><span class="a-en">${esc(e.en)}</span>${e.en_hint?`<span class="a-hint">${esc(e.en_hint)}</span>`:''}</div>`;
+  if(S.dir==='je') return `<div class="q-jp">${ruby(e.jp)}${regChip(e)}</div>`;
   return `<div class="q-en">${esc(e.en)}${regChip(e)}</div>${e.en_hint?`<div class="q-hint">${esc(e.en_hint)}</div>`:''}
     <div class="reveal"><span class="a-jp">${ruby(e.jp)}</span>${e.kana!==plain(e.jp)?`<span class="a-kana">${esc(e.kana)}</span>`:''}</div>`;
 }
 /* body: examples + note (built lazily on first open) */
+const EYE='<svg class="on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'+
+  '<svg class="off" viewBox="0 0 24 24"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
+/* body: English sentences first; each Japanese translation hidden behind its own eye toggle (built lazily on first open) */
 function body(e){
-  const ex=(e.examples||[]).map(x=>`<div class="ex"><span class="ex-jp">${ruby(x.jp)}</span><span class="ex-en">${esc(x.en)}</span>${x.ctx?`<span class="ex-ctx">${esc(x.ctx)}</span>`:''}</div>`).join('');
+  const ex=(e.examples||[]).map(x=>`<div class="ex"><div class="ex-main"><span class="ex-en">${esc(x.en)}</span>
+      <div class="ex-jpw"><div class="ex-jpi"><span class="ex-jp" lang="ja">${ruby(x.jp)}</span></div></div>
+      ${x.ctx?`<span class="ex-ctx">${esc(x.ctx)}</span>`:''}</div>
+    <button class="eye" data-eye aria-pressed="false" aria-label="Japonský překlad" title="Japonský překlad">${EYE}</button></div>`).join('');
+  const mean=S.dir==='je'?`<p class="mean"><b>Význam:</b> ${esc(e.en)}${e.en_hint?` · ${esc(e.en_hint)}`:''}</p>`:'';
   return `${ex?`<section><div class="sec-h">Příklady z praxe</div><div class="exs">${ex}</div></section>`:''}
-    ${e.note||e.fix?`<section class="note"><div class="note-h">${book}Poznámka</div>${e.note?`<p>${esc(e.note)}</p>`:''}${e.fix?`<p class="fix">Oprava původního záznamu: ${esc(e.fix)}</p>`:''}</section>`:''}
+    <section class="note"><div class="note-h">${book}Poznámka</div>${mean}${e.note?`<p>${esc(e.note)}</p>`:''}${e.fix?`<p class="fix">Oprava původního záznamu: ${esc(e.fix)}</p>`:''}</section>
     <button class="close" data-close>${chev.replace('M6 9l6 6 6-6','M6 15l6-6 6 6')} Zabalit</button>`;
 }
 function card(e){
   return `<article class="card t-${e.type}" data-id="${e.id}">
     <button class="c-head" aria-expanded="false">
       <span class="front">${front(e)}</span>
-      <span class="side">${e.level?`<span class="lvl">${e.level}</span>`:''}<span class="chev">${chev}</span></span>
+      <span class="side"><span class="chev">${chev}</span></span>
     </button>
     <div class="c-body"><div class="c-inner"><div class="c-pad"></div></div></div>
   </article>`;
@@ -238,6 +256,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.classList.contains('c-head')) return toggle(b.closest('.card'));
   if(b.hasAttribute('data-close')) return toggle(b.closest('.card'),false);
+  if(b.hasAttribute('data-eye')){const ex=b.closest('.ex'),on=ex.classList.toggle('shown');b.setAttribute('aria-pressed',on);return;}
   if(b.dataset.dir){S.dir=b.dataset.dir;LS.set('dir',S.dir);}
   else if(b.id==='furi'){S.furi=!S.furi;LS.set('furi',S.furi);}
   else if(b.id==='shuffle'){S.shuffle=!S.shuffle;shuffled=null;LS.set('shuffle',S.shuffle);}

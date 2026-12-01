@@ -1,7 +1,13 @@
 # Kotoba Cards
 
-Japanese study cards: 509 words, phrases and grammar points with 1,300 real-world examples.
-Tap a card to reveal the translation, examples and usage notes. JP → EN and EN → JP, toggleable furigana, works offline.
+Japanese study cards: 509 words, phrases and grammar points with 1,300 real-world example sentences.
+
+Each collapsed card shows only the Japanese expression, so you can recall its meaning yourself.
+Tapping a card turns it into sentence practice. You read an English example, translate it in your head,
+then tap the eye icon to check the Japanese version (with furigana). Each sentence has its own eye toggle.
+A note below the examples gives the meaning and usage tips.
+
+JP → EN and EN → JP modes, search in both languages, furigana toggle, shuffle. Works offline and can be added to the home screen.
 
 **Live:** https://tonderm-miharu.github.io/kotoba/
 
